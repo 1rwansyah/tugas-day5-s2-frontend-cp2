@@ -1,22 +1,27 @@
-import { useState } from "react"
-import { AuthContext } from "./AuthContext"
+import { useState } from "react";
+import { AuthContext } from "./AuthContext";
+import type { ReactNode } from "react";
 
-export function Authprovider({children} : {children:React.ReactNode}){
-    const [token, setToken] = useState<string | null>(()=> localStorage.getItem("token"))
 
-    const login = (token: string) => {
-        localStorage.setItem("token", token)
-        setToken(token)
-    }
+export function Authprovider({children}: {children: ReactNode}) {
+    const [token, setToken] = useState<string | null> (
+        () => localStorage.getItem("token"));
 
-     const logout = () => {
-      localStorage.removeItem("token")
-      setToken(null)
-     }
+    // login
+    const login = (token:string) => {
+        localStorage.setItem("token", token);
+        setToken(token);
+    };
 
-     return (
-        <AuthContext.Provider value ={{ token, login, logout}}>
+    //logout
+    const logout = () => {
+        localStorage.removeItem("token");
+        setToken(null);
+    };
+
+    return(
+        <AuthContext.Provider value={{token, login, logout}}>
             {children}
         </AuthContext.Provider>
-     )
+    );
 }

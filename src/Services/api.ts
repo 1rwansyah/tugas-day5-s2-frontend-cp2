@@ -1,7 +1,8 @@
-import axios from "axios";
-
-export const api = axios.create({
-  baseURL:"https://fakestoreapi.com/",
-//   baseURL:"https://local.com/"
-
-})
+// Simulasi API delay
+export const api = (delay = 1000) => {
+  return new Promise<void>((resolve) => {
+    setTimeout(() => {
+      resolve();
+    }, delay);
+  });
+};

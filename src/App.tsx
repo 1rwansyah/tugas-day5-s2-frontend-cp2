@@ -1,73 +1,64 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
-import Home from './pages/Home';
-import About from './pages/About';
-import Products from './pages/Products';
-import { Button } from './components/ui/button';
-import { Authprovider } from './context/AuthProvider';
-import { useAuth } from './hooks/useAuth';
-import Login from './pages/Login';
-import PrivateRoute from './lib/PrivateRouter';
-import ThemeToggle from './components/ThemeToggle';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link } from "react-router-dom";
+import Products from "./pages/Products";
+import Cart from "./pages/Cart";
+import Login from "./pages/Login";
+import { useAuth } from "./hooks/useAuth";
+import { CartProvider } from "./context/CartProvider";
+import { Authprovider} from "./context/AuthProvider";
 
+// PrivateRoute untuk proteksi halaman
+function PrivateRoute({ children }: { children: React.ReactNode }) {
+  const { token } = useAuth();
+  return token ? <>{children}</> : <Navigate to="/login" />;
+}
+
+// Header navigasi
 function Header() {
   const { token, logout } = useAuth();
 
   return (
     <div className="w-full flex gap-4 p-4 justify-center border-b mb-8">
-
-      <Button asChild variant="outline">
-        <Link to="/">Home</Link>
-      </Button>
-
-      <Button asChild variant="outline">
-        <Link to="/about">About</Link>
-      </Button>
-
-      {token && (
-        <Button asChild variant="outline">
-          <Link to="/products">Products</Link>
-        </Button>
-      )}
-
+      <Link to="/" className="btn-outline">Home</Link>
+      {token && <Link to="/products" className="btn-outline">Products</Link>}
+      {token && <Link to="/cart" className="btn-outline">Cart</Link>}
       {token ? (
-        <Button variant="destructive" onClick={logout}>
-          Logout
-        </Button>
+        <button className="btn-destructive" onClick={logout}>Logout</button>
       ) : (
-        <Button asChild variant="outline">
-          <Link to="/login">Login</Link>
-        </Button>
+        <Link to="/login" className="btn-outline">Login</Link>
       )}
-
-      {/* 🔥 Theme Toggle BIAR TAMPIL */}
-      <ThemeToggle />
-
     </div>
   );
 }
 
-function App() {
+export function App() {
   return (
     <Authprovider>
-      <BrowserRouter>
-        <Header />
-
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/about" element={<About />} />
-
-          <Route
-            path="/products"
-            element={
-              <PrivateRoute>
-                <Products />
-              </PrivateRoute>
-            }
-          />
-        </Routes>
-
-      </BrowserRouter>
+      <CartProvider>
+        <Router>
+          <Header />
+          <Routes>
+            <Route path="/" element={<Navigate to="/products" />} />
+            <Route path="/login" element={<Login />} />
+            <Route
+              path="/products"
+              element={
+                <PrivateRoute>
+                  <Products />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/cart"
+              element={
+                <PrivateRoute>
+                  <Cart />
+                </PrivateRoute>
+              }
+            />
+            <Route path="*" element={<Navigate to="/products" />} />
+          </Routes>
+        </Router>
+      </CartProvider>
     </Authprovider>
   );
 }
